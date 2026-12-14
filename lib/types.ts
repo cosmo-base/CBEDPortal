@@ -40,8 +40,11 @@ export type LaunchItem = {
   id: string
   title: string
   date?: string
+  /** 入力欄用の時刻（<input type="time"> に合わせて 0 埋めの HH:mm） */
   time?: string
   timeUndecided?: boolean
+  /** 時刻欄を1つの時刻として解釈できなかったときの元の表記（例:「8:00 - 10:00」）。時刻を入力し直さなければそのまま保存 */
+  rawTime?: string
   location: string
   rocket: string
   description?: string

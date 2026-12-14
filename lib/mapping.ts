@@ -114,14 +114,34 @@ export function eventToSheet(e: EventItem) {
 
 export type SheetLaunch = { id: string; title: string; date: string; time: string; location: string; rocket: string; description: string; link: string }
 
+/** シートの「4:41」「04:41:00」などを入力欄用の「04:41」に。1つの時刻でなければ空 */
+export function toTimeInput(v?: string): string {
+  const m = String(v || '').trim().match(/^(\d{1,2})[:：](\d{2})(?::\d{2})?$/)
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : ''
+}
+
+/** 入力欄の「04:41」をシートの表記（既存データに合わせて先頭の0なし「4:41」）に */
+export function toSheetTime(v?: string): string {
+  return String(v || '').replace(/^0(\d):/, '$1:')
+}
+
+/** 打ち上げ時刻の表示用 */
+export function launchTimeText(l: Pick<LaunchItem, 'time' | 'timeUndecided' | 'rawTime'>): string {
+  if (l.timeUndecided) return '未定'
+  return l.time ? toSheetTime(l.time) : l.rawTime || ''
+}
+
 export function sheetToLaunch(s: SheetLaunch): LaunchItem {
   const t = (s.time || '').trim()
+  const undecided = /^(時刻)?未定$/.test(t)
+  const time = undecided ? '' : toTimeInput(t)
   return {
     id: String(s.id),
     title: s.title || '',
     date: s.date || '',
-    time: /^(時刻)?未定$/.test(t) ? '' : t,
-    timeUndecided: /^(時刻)?未定$/.test(t),
+    time,
+    timeUndecided: undecided,
+    rawTime: !undecided && t && !time ? t : '',
     location: s.location || '',
     rocket: s.rocket || '',
     description: s.description || '',
@@ -133,7 +153,7 @@ export function launchToSheet(l: LaunchItem) {
   return {
     title: l.title,
     date: l.date || '',
-    time: l.timeUndecided ? '未定' : l.time || '',
+    time: l.timeUndecided ? '未定' : l.time ? toSheetTime(l.time) : l.rawTime || '',
     location: l.location,
     rocket: l.rocket,
     description: l.description || '',

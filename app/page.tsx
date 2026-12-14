@@ -8,7 +8,7 @@ import {
 import { ACTIONS_URL, ApiError, SITE_URL, Session, api, startSession } from '@/lib/api'
 import { getToken, mountGoogleButton, onTokenChange, signOut, startGoogleAuth } from '@/lib/google-auth'
 import { extractEvent, extractLaunch, FetchedPage, Suggestion } from '@/lib/extract'
-import { eventToSheet, launchToSheet, SheetEvent, SheetLaunch, sheetToEvent, sheetToLaunch, formatTime } from '@/lib/mapping'
+import { eventToSheet, launchToSheet, SheetEvent, SheetLaunch, sheetToEvent, sheetToLaunch, formatTime, launchTimeText } from '@/lib/mapping'
 import { BuildInfo, BuildRun, EventItem, LaunchItem, LocationMethod, Meta, Target, launchSites, prefectures } from '@/lib/types'
 
 type View = 'home' | 'list' | 'form' | 'detail' | 'review' | 'complete' | 'build' | 'audit'
@@ -37,7 +37,8 @@ function DateText({ item }: { item: Item }) {
     const time = formatTime(item)
     return <span>{range}{time ? ` ${time}` : ''}</span>
   }
-  return <span>{item.date}{item.timeUndecided ? ' 時刻未定' : item.time ? ` ${item.time}` : ''}</span>
+  const time = launchTimeText(item)
+  return <span>{item.date}{item.timeUndecided ? ' 時刻未定' : time ? ` ${time}` : ''}</span>
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -798,8 +799,9 @@ function LaunchForm({ f, field }: { f: LaunchItem; field: (k: string, v: unknown
       <Field label="打ち上げタイトル" required><input value={f.title} onChange={(e) => field('title', e.target.value)} placeholder="例：H3ロケット11号機 打ち上げ" /></Field>
       <div className="two-col">
         <Field label="打ち上げ予定日" required><input type="date" value={f.date || ''} onChange={(e) => field('date', e.target.value)} /></Field>
-        <Field label="打ち上げ予定時刻"><input type="time" disabled={f.timeUndecided} value={f.time || ''} onChange={(e) => field('time', e.target.value.replace(/^0(\d):/, '$1:'))} /></Field>
+        <Field label="打ち上げ予定時刻"><input type="time" disabled={f.timeUndecided} value={f.time || ''} onChange={(e) => { field('time', e.target.value); field('rawTime', '') }} /></Field>
       </div>
+      {f.rawTime && !f.time && !f.timeUndecided && <div className="notice"><Info />現在の時刻の表記「{f.rawTime}」はそのまま保存されます。時刻を入力すると置き換わります。</div>}
       <div className="notice"><Info />日付が決まっていない打ち上げはサイトのカレンダーに表示できないため、予定日が決まってから登録してください。</div>
       <label className="check"><input type="checkbox" checked={!!f.timeUndecided} onChange={(e) => field('timeUndecided', e.target.checked)} />時刻未定</label>
       <Field label="射場・打ち上げ場所">
@@ -847,7 +849,7 @@ function reviewRows(item: Item): [string, string][] {
   return [
     ['打ち上げタイトル', item.title],
     ['予定日', item.date || ''],
-    ['予定時刻', item.timeUndecided ? '未定' : item.time || ''],
+    ['予定時刻', launchTimeText(item)],
     ['射場', item.location],
     ['ロケット', item.rocket],
     ['公式情報URL', item.link || ''],

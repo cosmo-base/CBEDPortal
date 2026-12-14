@@ -184,7 +184,7 @@ export function extractLaunch(input: { text: string; page?: FetchedPage }): Sugg
   const dates = findDates(text)
   if (dates[0]) draft.date = dates[0]
   const time = t.match(/(\d{1,2})時(\d{1,2})分/) || t.match(/(\d{1,2}):(\d{2})/)
-  if (time) draft.time = `${+time[1]}:${pad(time[2])}`
+  if (time) draft.time = `${pad(time[1])}:${pad(time[2])}`
 
   const site = launchSites.find((s) => text.includes(s.replace(/宇宙センター|宇宙空間観測所/, '')))
   if (site) draft.location = site

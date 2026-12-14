@@ -276,3 +276,5 @@ tr.static-row{cursor:default}
 .login-status{display:flex;align-items:center;justify-content:center;gap:6px}
 .login-status svg{width:14px;height:14px}
 .login-card .login-note{margin:16px 0 0;font-size:11px}
+/* 左のメニューはページをスクロールしても固定（メニューが画面より長いときはメニューだけスクロール） */
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}
